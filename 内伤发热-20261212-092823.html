@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中医技能考试练习</title>
+<style>
+  :root{
+    --ink:#2c2420; --paper:#f6f1e7; --card:#ffffff; --accent:#9a3412; --accent-dark:#7c2d12;
+    --line:#e7ddcc; --muted:#78716c; --ok:#16a34a; --bad:#dc2626;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;background:var(--paper);color:var(--ink);line-height:1.8;}
+  .wrap{max-width:860px;margin:0 auto;padding:26px 16px 90px;}
+  header{text-align:center;margin-bottom:14px;}
+  header h1{font-size:27px;letter-spacing:3px;color:var(--accent-dark);}
+  header h1 em{font-style:normal;color:var(--accent);}
+  header .meta{margin-top:6px;font-size:14px;color:var(--muted);}
+  .notice{background:#fdf3e3;border:1px solid #f3dfb6;border-radius:10px;padding:10px 16px;font-size:13.5px;color:#8a6a1f;margin-bottom:16px;text-align:center;}
+  .bar{position:sticky;top:0;z-index:20;background:rgba(246,241,231,.96);backdrop-filter:blur(5px);border-bottom:1px solid var(--line);padding:10px 4px;margin-bottom:20px;}
+  .bar .inner{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;}
+  .stat{font-size:14px;color:#57534e;}
+  .stat b{color:var(--accent-dark);font-size:16px;}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:9px;font-size:14.5px;padding:9px 18px;transition:all .18s;}
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-primary:hover{background:var(--accent-dark);}
+  .btn-ghost{background:transparent;border:1.5px solid var(--accent);color:var(--accent);}
+  .btn-ghost:hover{background:#f7e6d8;}
+  .btn-blue{background:#1e5aa8;color:#fff;}
+  .btn-blue:hover{background:#174580;}
+  .btn-ok{background:#eaf6ec;color:var(--ok);border:1.5px solid #9fd8ab;}
+  .btn-ok:hover{background:#d4efda;}
+  .btn-bad{background:#fdeeee;color:var(--bad);border:1.5px solid #f3b9b9;}
+  .btn-bad:hover{background:#f9d8d8;}
+  .card{background:var(--card);border-radius:14px;box-shadow:0 2px 10px rgba(90,60,20,.07);border-left:5px solid #d9c9ae;padding:20px 22px;margin-bottom:18px;transition:border-color .3s;}
+  .card.correct{border-left-color:var(--ok);}
+  .card.wrong{border-left-color:var(--bad);}
+  .card .stem{font-size:16px;white-space:pre-wrap;}
+  .card .actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;}
+  .answer{display:none;margin-top:14px;background:#f7f3ea;border-radius:10px;padding:14px 18px;border:1px dashed #d9c9ae;}
+  .answer.show{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+  .answer .row{display:flex;gap:10px;padding:4px 0;font-size:15.5px;flex-wrap:wrap;}
+  .answer .row .k{min-width:88px;font-weight:700;color:#8a6a1f;}
+  .answer .v{font-weight:600;}
+  .answer .v.zheng{color:var(--accent-dark);}
+  .answer .v.formula{color:#1e5aa8;}
+  .selfjudge{display:none;margin-top:12px;font-size:13.5px;color:var(--muted);align-items:center;gap:10px;flex-wrap:wrap;}
+  .selfjudge.show{display:flex;}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(90,60,20,.07);font-size:14.5px;}
+  table th{background:#efe3cc;color:#5c4413;padding:11px 10px;font-size:14px;letter-spacing:1px;}
+  table td{border-top:1px solid var(--line);padding:11px 12px;vertical-align:top;}
+  table td.zheng{font-weight:700;color:var(--accent-dark);white-space:nowrap;}
+  table td.formula{color:#1e5aa8;font-weight:600;}
+  #full{display:none;margin-top:8px;}
+  #full.show{display:block;animation:fade .3s ease;}
+  #full h2{font-size:19px;color:var(--accent-dark);margin:22px 0 12px;text-align:center;letter-spacing:2px;}
+  .summary{display:none;background:linear-gradient(135deg,#fdf6e8,#f9e9d2);border:1.5px solid #e8c896;border-radius:14px;padding:22px;text-align:center;margin-bottom:20px;}
+  .summary.show{display:block;animation:fade .3s;}
+  .summary .big{font-size:30px;font-weight:700;color:var(--accent-dark);}
+  .summary .sub{color:#8a6a1f;font-size:14.5px;margin-top:6px;}
+  footer{text-align:center;color:#b8a98e;font-size:12.5px;margin-top:36px;}
+  @media (max-width:560px){ .card{padding:16px 14px;} table td,table th{padding:8px 6px;font-size:13px;} table td.zheng{white-space:normal;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>中医技能考试 · <em id="disease"></em> 辨证论治练习</h1>
+    <div class="meta" id="meta"></div>
+  </header>
+  <div class="notice">答题方式：阅读病例症状 → 自行判断<b>证型</b>与<b>代表方剂</b> → 点击「显示答案」核对 → 自评对错。</div>
+  <div class="bar">
+    <div class="inner">
+      <span class="stat">已答 <b id="done">0</b>/<span id="total">0</span></span>
+      <span class="stat">答对 <b id="right">0</b></span>
+      <span class="stat">正确率 <b id="rate">--</b></span>
+      <button class="btn-primary" id="btnAll">📖 一键全部展示</button>
+      <button class="btn-ghost" id="btnRestart">🔄 重新练习</button>
+    </div>
+  </div>
+  <div class="summary" id="summary">
+    <div class="big" id="sumBig"></div>
+    <div class="sub" id="sumSub"></div>
+  </div>
+  <section id="quiz"></section>
+  <section id="full">
+    <h2 id="fullTitle"></h2>
+    <table id="fullTable"></table>
+  </section>
+  <footer>由 ZCKS 技能生成 · 仅供练习使用</footer>
+</div>
+<script>
+const QUIZ_DATA = {"disease":"内伤发热","generatedAt":"2026-12-12","questions":[{"symptoms":"患者午后潮热、或夜间发热、不欲近衣，手足心热，烦躁，少寐多梦，盗汗，口干咽燥。舌质红、少苔，脉细数。","zheng":"阴虚发热证","fa":"滋阴清热","formula":"清骨散"},{"symptoms":"患者低热，头晕眼花，身倦乏力，心悸不宁，面白少华，唇甲色淡。舌质淡，脉细弱。","zheng":"血虚发热证","fa":"益气养血","formula":"归脾汤"},{"symptoms":"患者发热、热势或低或高、常在劳累后发作或加重，倦怠乏力，气短懒言，自汗，易于感冒，食少便溏。舌质淡、苔薄白，脉细弱。","zheng":"气虚发热证","fa":"益气健脾，甘温除热","formula":"补中益气汤"},{"symptoms":"患者发热而欲近衣被，形寒怯冷，四肢不温，少气懒言，头晕嗜睡，腰膝酸软，纳少便溏，面色㿠白。舌质淡胖、边有齿痕、苔白润，脉沉细无力。","zheng":"阳虚发热证","fa":"温补阳气，引火归元","formula":"金匮肾气丸"},{"symptoms":"患者低热或潮热、热势常随情绪波动而起伏，精神抑郁，胁肋胀满，烦躁易怒，口干而苦，纳食减少。舌红、苔黄，脉弦数。","zheng":"气郁发热证","fa":"疏肝理气，解郁泄热","formula":"丹栀逍遥散"},{"symptoms":"患者低热、午后热甚、心内烦热，胸闷脘痞，不思饮食，呕恶，大便稀薄而黏滞不爽。舌苔白腻或黄腻，脉濡数。","zheng":"痰湿郁热证","fa":"燥湿化痰，清热和中","formula":"黄连温胆汤合中和汤"},{"symptoms":"患者午后或夜晚发热，自觉身体某局部发热，口燥咽干、但欲漱水不欲咽，肢体有固定痛处。舌质青紫、有瘀点瘀斑，脉涩。","zheng":"血瘀发热证","fa":"活血化瘀","formula":"血府逐瘀汤"}],"table":[{"zheng":"阴虚发热证","symptoms":"午后潮热、或夜间发热、不欲近衣、手足心热、烦躁、少寐多梦、盗汗、口干咽燥、舌质红、少苔或无苔、脉细数","fa":"滋阴清热","formula":"清骨散"},{"zheng":"血虚发热证","symptoms":"发热、热势多为低热、头晕眼花、身倦乏力、心悸不宁、面白少华、唇甲色淡、舌质淡、脉细弱","fa":"益气养血","formula":"归脾汤"},{"zheng":"气虚发热证","symptoms":"发热、热势或低或高、常在劳累后发作或加重、倦怠乏力、气短懒言、自汗、易于感冒、食少便溏、舌质淡、苔薄白、脉细弱","fa":"益气健脾，甘温除热","formula":"补中益气汤"},{"zheng":"阳虚发热证","symptoms":"发热而欲近衣、形寒怯冷、四肢不温、少气懒言、头晕嗜睡、腰膝酸软、纳少便溏、面色㿠白、舌质淡胖、或有齿痕、苔白润、脉沉细无力","fa":"温补阳气，引火归元","formula":"金匮肾气丸"},{"zheng":"气郁发热证","symptoms":"发热多为低热或潮热、热势常随情绪波动而起伏、精神抑郁、胁肋胀满、烦躁易怒、口干而苦、纳食减少、舌红、苔黄、脉弦数","fa":"疏肝理气，解郁泄热","formula":"丹栀逍遥散"},{"zheng":"痰湿郁热证","symptoms":"低热、午后热甚、心内烦热、胸闷脘痞、不思饮食、呕恶、大便稀薄或黏滞不爽、舌苔白腻或黄腻、脉濡数","fa":"燥湿化痰，清热和中","formula":"黄连温胆汤合中和汤"},{"zheng":"血瘀发热证","symptoms":"午后或夜晚发热、或自觉身体某些部位发热、口燥咽干、但欲漱水不欲咽、肢体或躯干有固定痛处或肿块、面色萎黄或晦暗、舌质青紫或有瘀点瘀斑、脉弦或涩","fa":"活血化瘀","formula":"血府逐瘀汤"}]};
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function $(id){return document.getElementById(id);}
+
+var items=[];
+var quizEl=$('quiz');
+
+function buildCards(){
+  quizEl.innerHTML='';
+  items.forEach(function(it){
+    var card=document.createElement('div');
+    card.className='card';
+    card.innerHTML=
+      '<div class="stem">'+it.q.symptoms+'</div>'+
+      '<div class="actions"><button class="btn-blue act-reveal">👁 显示答案</button></div>'+
+      '<div class="answer">'+
+        '<div class="row"><span class="k">证　型</span><span class="v zheng">'+it.q.zheng+'</span></div>'+
+        '<div class="row"><span class="k">治　法</span><span class="v">'+it.q.fa+'</span></div>'+
+        '<div class="row"><span class="k">代表方剂</span><span class="v formula">'+it.q.formula+'</span></div>'+
+      '</div>'+
+      '<div class="selfjudge">你的判断是否正确？'+
+        '<button class="btn-ok act-ok">✓ 答对了</button>'+
+        '<button class="btn-bad act-bad">✗ 答错了</button></div>';
+    card.querySelector('.act-reveal').addEventListener('click',function(){
+      card.querySelector('.answer').classList.add('show');
+      card.querySelector('.selfjudge').classList.add('show');
+      this.style.display='none';
+    });
+    card.querySelector('.act-ok').addEventListener('click',function(){judge(card,it,true);});
+    card.querySelector('.act-bad').addEventListener('click',function(){judge(card,it,false);});
+    quizEl.appendChild(card);
+  });
+}
+
+function judge(card,it,ok){
+  if(it.judged)return;
+  it.judged=true;
+  it.ok=ok;
+  card.classList.add(ok?'correct':'wrong');
+  card.querySelector('.selfjudge').innerHTML=ok
+    ?'<span style="color:var(--ok);font-weight:700">✓ 正确（'+it.q.zheng+' · '+it.q.formula+'）</span>'
+    :'<span style="color:var(--bad);font-weight:700">✗ 再记一遍</span> <span>'+it.q.zheng+' · '+it.q.fa+' · '+it.q.formula+'</span>';
+  updateScore();
+}
+
+function updateScore(){
+  var done=0,right=0;
+  items.forEach(function(i){if(i.judged){done++;if(i.ok)right++;}});
+  $('done').textContent=done;
+  $('right').textContent=right;
+  $('rate').textContent=done>0?Math.round(right/done*100)+'%':'--';
+  if(done===items.length){
+    var r=Math.round(right/items.length*100);
+    $('sumBig').textContent='得分 '+right+' / '+items.length+'（'+r+'%）';
+    $('sumSub').textContent=r===100?'满分！辨证眼目全都掌握了。':(r>=60?'不错的成绩，错题可点「一键全部展示」重点复习。':'错题较多，建议对照「一键全部展示」表格逐证型记忆。');
+    $('summary').classList.add('show');
+    $('summary').scrollIntoView({behavior:'smooth'});
+  }
+}
+
+function buildTable(){
+  $('fullTitle').textContent='「'+QUIZ_DATA.disease+'」全部证型一览（'+QUIZ_DATA.table.length+' 个证型）';
+  var h='<tr><th>证型</th><th>主要症状</th><th>治法</th><th>代表方剂</th></tr>';
+  QUIZ_DATA.table.forEach(function(r){
+    h+='<tr><td class="zheng">'+r.zheng+'</td><td>'+r.symptoms+'</td><td>'+r.fa+'</td><td class="formula">'+r.formula+'</td></tr>';
+  });
+  $('fullTable').innerHTML=h;
+}
+
+function start(){
+  items=shuffle(QUIZ_DATA.questions.map(function(q,i){return {q:q,no:i+1,judged:false,ok:false};}));
+  $('summary').classList.remove('show');
+  $('full').classList.remove('show');
+  $('btnAll').textContent='📖 一键全部展示';
+  $('done').textContent='0';$('right').textContent='0';$('rate').textContent='--';
+  buildCards();
+  window.scrollTo({top:0});
+}
+
+$('btnAll').addEventListener('click',function(){
+  var s=$('full');
+  s.classList.toggle('show');
+  this.textContent=s.classList.contains('show')?'📕 收起全部展示':'📖 一键全部展示';
+  if(s.classList.contains('show'))s.scrollIntoView({behavior:'smooth'});
+});
+$('btnRestart').addEventListener('click',start);
+
+$('disease').textContent=QUIZ_DATA.disease;
+$('total').textContent=QUIZ_DATA.questions.length;
+$('meta').textContent='随机抽自「'+QUIZ_DATA.disease+'」的 '+QUIZ_DATA.table.length+' 个证型 · 本次出题 '+QUIZ_DATA.questions.length+' 题'+(QUIZ_DATA.generatedAt?' · '+QUIZ_DATA.generatedAt:'');
+document.title=QUIZ_DATA.disease+' · 中医技能考试练习';
+buildTable();
+start();
+</script>
+</body>
+</html>
